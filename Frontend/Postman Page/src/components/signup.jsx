@@ -57,7 +57,7 @@ function Signup() {
     setStatus({ type: '', message: '' });
 
     try {
-      const response = await axios.post('http://localhost:3000/create', {
+      await axios.post('http://localhost:3000/create', {
         name,
         email,
         role: 'Student',
@@ -75,7 +75,7 @@ function Signup() {
         confirmPassword: '',
       });
     } catch (error) {
-      const message = error.response?.data?.message || error.message || 'Unable to create account right now.';
+      const message = error.response?.data?.error || error.response?.data?.message || error.message || 'Unable to create account right now.';
       setStatus({ type: 'error', message });
     } finally {
       setSubmitting(false);
