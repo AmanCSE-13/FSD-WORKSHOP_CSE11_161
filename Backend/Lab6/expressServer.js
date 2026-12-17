@@ -72,7 +72,8 @@ app.post("/create", (req, res) => {
         .status(400)
         .json({ error: "Missing required fields: name or email" });
     }
-    const newUser = { id: userData.length + 1, name, email };
+    const nextId = userData.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0) + 1;
+    const newUser = { id: nextId, name, email };
     userData.push(newUser);
     res.status(201).json({
       msg: "User created successfully",

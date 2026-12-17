@@ -65,9 +65,9 @@ async function run() {
     }
     // GET /userData/:id
     else if (url.startsWith("/userData/") && method === "GET") {
-      const id = Number(url.split("/")[2]);
+      const id = url.split("/")[2];
       const users = await readFile();
-      const user = users.find((user) => user.id === id);
+      const user = users.find((user) => String(user.id) === id);
       res.setHeader("Content-Type", "application/json");
       if (user) {
         res.statusCode = 200;
@@ -85,11 +85,11 @@ async function run() {
     }
     //Delete
     else if (url.startsWith("/delete/") && method === "DELETE") {
-      const id = Number(url.split("/")[2]);
+      const id = url.split("/")[2];
 
       const users = await readFile();
 
-      const index = users.findIndex((user) => user.id === id);
+      const index = users.findIndex((user) => String(user.id) === id);
 
       res.setHeader("Content-Type", "application/json");
 
@@ -175,7 +175,7 @@ async function run() {
 
           const users = await readFile();
 
-          const user = users.find((user) => user.id === id);
+          const user = users.find((user) => String(user.id) === id);
 
           res.setHeader("Content-Type", "application/json");
 
@@ -189,8 +189,8 @@ async function run() {
             return;
           }
 
-          user.Name = updatedData.Name;
-          user.Role = updatedData.Role;
+          if (updatedData.Name !== undefined) user.Name = updatedData.Name;
+          if (updatedData.Role !== undefined) user.Role = updatedData.Role;
 
           await createFile(users);
 
@@ -203,6 +203,7 @@ async function run() {
           );
         } catch (err) {
           res.statusCode = 400;
+          res.setHeader("Content-Type", "application/json");
           res.end(
             JSON.stringify({
               message: "Invalid JSON",

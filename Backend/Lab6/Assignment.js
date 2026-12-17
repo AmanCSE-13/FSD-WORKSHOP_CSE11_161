@@ -11,15 +11,20 @@ if (!fs.existsSync(FILE)) {
 }
 
 app.post("/users", (req, res) => {
+  const { name, email } = req.body || {};
+  if (!name || !email) {
+    return res.status(400).json({ message: "Name and email are required" });
+  }
   let users = JSON.parse(fs.readFileSync(FILE));
+  const nextId = users.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0) + 1;
   const user = {
-    id: users.length + 1,
-    name: req.body.name,
-    email: req.body.email
+    id: nextId,
+    name,
+    email
   };
   users.push(user);
   fs.writeFileSync(FILE, JSON.stringify(users, null, 2));
-  res.json(user);
+  res.status(201).json(user);
 });
 
 
@@ -36,12 +41,13 @@ app.put("/users/:id", (req, res) => {
   if (!user) {
     return res.status(404).json({ message: "User not found" });
   }
-if (req.body.name) {
-    user.name = req.body.name;
-}
-if (req.body.email) {
-    user.email = req.body.email;
-}
+  const { name, email } = req.body || {};
+  if (name) {
+    user.name = name;
+  }
+  if (email) {
+    user.email = email;
+  }
   fs.writeFileSync(FILE, JSON.stringify(users, null, 2));
   res.json(user);
 });
@@ -58,7 +64,7 @@ app.delete("/users/:id", (req, res) => {
   res.json({ message: "User deleted" });
 });
 
-const port = process.env.PORT;
+const port = process.env.PORT || 3000;
 app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`);
 });
